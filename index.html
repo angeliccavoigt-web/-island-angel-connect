@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Island Angel Connect</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Your live connection details
+        const SUPABASE_URL = 'https://hoketezfryyfnnjntsok.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_-ymXlN6EElMzMl0GrhyftA_FAta2l9t';
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    </script>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 20px; background: #f4f7f6; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; }
+        button { background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Island Angel Connect</h1>
+        <p>Status: <span id="status">Connecting to Database...</span></p>
+        <button onclick="testConnection()">Test Database Sync</button>
+    </div>
+    <script>
+        async function testConnection() {
+            const { data, error } = await supabase.from('studio_orders').select('*').limit(1);
+            document.getElementById('status').innerText = error ? 'Error: ' + error.message : 'Connected Successfully! ✅';
+        }
+    </script>
+</body>
+</html>
