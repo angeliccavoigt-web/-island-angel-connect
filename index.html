@@ -26,7 +26,7 @@
     </div>
     <script>
         async function testConnection() {
-            const { data, error } = await supabase.from('studio_orders').select('*').limit(1);
+            const { data, error } = await sbClient.from('studio_orders').select('*').limit(1);
             document.getElementById('status').innerText = error ? 'Error: ' + error.message : 'Connected Successfully! ✅';
         }
     </script>
