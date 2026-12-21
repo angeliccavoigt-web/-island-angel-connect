@@ -9,7 +9,7 @@
         // Your live connection details
         const SUPABASE_URL = 'https://hoketezfryyfnnjntsok.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_-ymXlN6EElMzMl0GrhyftA_FAta2l9t';
-        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     </script>
     <style>
         body { font-family: sans-serif; margin: 0; padding: 20px; background: #f4f7f6; }
