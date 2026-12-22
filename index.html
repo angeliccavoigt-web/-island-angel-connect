@@ -1,34 +1,280 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Island Angel Connect</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        // Your live connection details
-        const SUPABASE_URL = 'https://hoketezfryyfnnjntsok.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_-ymXlN6EElMzMl0GrhyftA_FAta2l9t';
-        const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    </script>
-    <style>
-        body { font-family: sans-serif; margin: 0; padding: 20px; background: #f4f7f6; }
-        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        h1 { color: #2c3e50; }
-        button { background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#155e63">
+<title>Island Angel Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--teal:#155e63;--deep:#123b46;--coral:#f28c72;--cream:#f7f5ef;--ink:#23343b;--muted:#66777d;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+header{background:linear-gradient(135deg,var(--deep),var(--teal));color:white;padding:25px 18px;text-align:center}
+header h1{margin:0;font-size:clamp(25px,6vw,36px)}
+header p{margin:7px 0 0}
+main{max-width:920px;margin:0 auto;padding:16px}
+.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 16px #163b4610}
+h2,h3{color:var(--deep);margin-top:0}
+h2{font-size:23px}
+label{display:block;font-weight:700;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #cbd6d8;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:105px;resize:vertical}
+button{border:0;border-radius:9px;padding:12px 16px;background:var(--teal);color:white;font-weight:700;font-size:15px;cursor:pointer;margin:5px 4px 5px 0}
+button.secondary{background:#e6eeee;color:var(--deep)}
+button.coral{background:var(--coral);color:#38251f}
+button:disabled{opacity:.55;cursor:not-allowed}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+nav button{flex:1 1 130px;margin:0}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:14px}
+.notice{padding:12px 14px;border-radius:9px;margin:12px 0;background:#e8f2f1;color:var(--deep)}
+.error{background:#fff0ed;color:#8b3020}
+.success{background:#e8f4e9;color:#205b32}
+.price{font-weight:700;color:var(--teal)}
+.service{border:1px solid #e1e8e8;border-radius:11px;padding:12px;margin:9px 0}
+.order{border-left:4px solid var(--coral);padding:12px;margin:12px 0;background:#fafafa;border-radius:7px}
+footer{text-align:center;color:var(--muted);padding:25px 12px;font-size:13px}
+hr{border:0;border-top:1px solid #e6eaea;margin:20px 0}
+a{color:var(--teal)}
+</style>
 </head>
 <body>
-    <div class="card">
-        <h1>Island Angel Connect</h1>
-        <p>Status: <span id="status">Connecting to Database...</span></p>
-        <button onclick="testConnection()">Test Database Sync</button>
-    </div>
-    <script>
-        async function testConnection() {
-            const { data, error } = await sbClient.from('studio_orders').select('*').limit(1);
-            document.getElementById('status').innerText = error ? 'Error: ' + error.message : 'Connected Successfully! ✅';
-        }
-    </script>
+<header>
+<h1>🌺 Island Angel Connect</h1>
+<p>Connecting island opportunities, people and services.</p>
+</header>
+<main>
+<div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+
+<section id="auth" class="card">
+<h2>Talofa and welcome!</h2>
+<p>Register or sign in to request services and keep track of your orders.</p>
+<div class="card">
+<h3>Create your account</h3>
+<label for="regName">Full name</label>
+<input id="regName" autocomplete="name" placeholder="Your full name">
+<label for="regEmail">Email address</label>
+<input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label for="regPassword">Password</label>
+<input id="regPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+<button id="registerBtn" onclick="register()">Create account</button>
+<p class="muted">If email confirmation is enabled, check your inbox and confirm your email before signing in.</p>
+</div>
+<div class="card">
+<h3>Already have an account?</h3>
+<label for="loginEmail">Email address</label>
+<input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label for="loginPassword">Password</label>
+<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+<button id="loginBtn" onclick="login()">Sign in</button>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Talofa, <span id="customerName">friend</span>! 🌴</h2>
+<p>Welcome to your Island Angel Connect dashboard.</p>
+<button class="secondary" onclick="logout()">Sign out</button>
+</div>
+<nav aria-label="Main navigation">
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('career')">Career Studio</button>
+<button onclick="showPage('jobs')">Job Board</button>
+<button onclick="showPage('marketplace')">Marketplace</button>
+<button onclick="showPage('services')">Services</button>
+<button onclick="showPage('orders');loadOrders()">My requests</button>
+</nav>
+
+<section id="home" class="card page">
+<h2>Your next opportunity starts here.</h2>
+<p>Island Angel Connect brings career support, employment opportunities, marketplace connections and useful services together in one place.</p>
+<div class="service"><strong>📄 Career Studio</strong><br>Affordable CV, application and scholarship assistance.</div>
+<div class="service"><strong>💼 Job Board</strong><br>Employment opportunities and career pathways.</div>
+<div class="service"><strong>🛍️ Marketplace</strong><br>A place for island buyers and sellers to connect.</div>
+<div class="service"><strong>🤝 Services</strong><br>Discover support and connect with service providers.</div>
+<button onclick="showPage('career')">Explore Career Studio</button>
+</section>
+
+<section id="career" class="card page hidden">
+<h2>📄 Career Studio</h2>
+<p>Choose a service below. The listed introductory prices are in Samoan tala (WST).</p>
+<div class="service">CV editing <span class="price">— WST $10</span></div>
+<div class="service">New professional CV <span class="price">— WST $15</span></div>
+<div class="service">Application letter <span class="price">— WST $10</span></div>
+<div class="service">CV + application letter <span class="price">— WST $20</span></div>
+<div class="service">Scholarship assistance <span class="price">— WST $15</span></div>
+<div class="service">Project concept assistance <span class="price">— from WST $25</span></div>
+
+<h3>Request a service</h3>
+<label for="serviceChoice">Select your service</label>
+<select id="serviceChoice" onchange="updatePrice()">
+<option value="CV editing" data-price="10">CV editing — WST $10</option>
+<option value="New professional CV" data-price="15">New professional CV — WST $15</option>
+<option value="Application letter" data-price="10">Application letter — WST $10</option>
+<option value="CV + application letter" data-price="20">CV + application letter — WST $20</option>
+<option value="Scholarship assistance" data-price="15">Scholarship assistance — WST $15</option>
+<option value="Project concept assistance" data-price="25">Project concept assistance — from WST $25</option>
+</select>
+<p id="priceDisplay" class="price">Service price: WST $10</p>
+<label for="requestDetails">Tell us what you need</label>
+<textarea id="requestDetails" placeholder="Add instructions or explain what support you need. Please do not include passwords or sensitive personal information."></textarea>
+<p class="muted">For project concept assistance, WST $25 is the starting price. The final price will be confirmed if the work required is more extensive.</p>
+<button id="submitOrderBtn" onclick="submitOrder()">Submit service request</button>
+<p class="muted">Submitting a request records it for your account. It does not make a payment. We will contact you to confirm the next steps.</p>
+</section>
+
+<section id="jobs" class="card page hidden">
+<h2>💼 Job Board</h2>
+<p>Explore employment opportunities and career pathways.</p>
+<p>Job listings are being prepared. Check back for updates.</p>
+<button class="coral" onclick="contactWhatsApp('Talofa, I would like to enquire about job opportunities through Island Angel Connect.')">Ask about job opportunities on WhatsApp</button>
+</section>
+
+<section id="marketplace" class="card page hidden">
+<h2>🛍️ Marketplace</h2>
+<p>A place to connect buyers and sellers across our island communities.</p>
+<p>Marketplace listings and seller features are being prepared.</p>
+<button class="coral" onclick="contactWhatsApp('Talofa, I would like to enquire about the Island Angel Connect Marketplace.')">Marketplace enquiries on WhatsApp</button>
+</section>
+
+<section id="services" class="card page hidden">
+<h2>🤝 Services</h2>
+<p>Connect with useful services and support in our communities.</p>
+<p>The service directory is being prepared.</p>
+<button class="coral" onclick="contactWhatsApp('Talofa, I would like to enquire about services through Island Angel Connect.')">Enquire on WhatsApp</button>
+</section>
+
+<section id="orders" class="card page hidden">
+<h2>My service requests</h2>
+<p class="muted">Only requests belonging to your signed-in account are shown here.</p>
+<button onclick="loadOrders()">Refresh requests</button>
+<div id="ordersList"><p class="muted">Load your requests to see their status.</p></div>
+</section>
+</section>
+</main>
+<footer>Island Angel Connect · Affordable support and island opportunities</footer>
+
+<script>
+const SUPABASE_URL = 'https://hoketezfryyfnnjntsok.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-ymXlN6EElMzMl0GrhyftA_FAta2l9t';
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const WHATSAPP_NUMBER = '6857750430';
+
+function showNotice(text,type=''){
+const el=document.getElementById('notice');
+el.textContent=text;
+el.className='notice'+(type?' '+type:'');
+}
+function hideNotice(){document.getElementById('notice').classList.add('hidden')}
+function showAuth(){
+document.getElementById('auth').classList.remove('hidden');
+document.getElementById('dashboard').classList.add('hidden');
+}
+function showDashboard(user){
+document.getElementById('auth').classList.add('hidden');
+document.getElementById('dashboard').classList.remove('hidden');
+document.getElementById('customerName').textContent=user.user_metadata?.full_name||user.email||'friend';
+showPage('home');
+}
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+hideNotice();
+}
+function updatePrice(){
+const opt=document.getElementById('serviceChoice').selectedOptions[0];
+const price=Number(opt.dataset.price);
+document.getElementById('priceDisplay').textContent=
+'Service price: WST $'+price+(opt.value==='Project concept assistance'?' (starting price)':'');
+}
+async function register(){
+const name=document.getElementById('regName').value.trim();
+const email=document.getElementById('regEmail').value.trim();
+const password=document.getElementById('regPassword').value;
+if(!name||!email||password.length<6){showNotice('Enter your full name, a valid email and a password of at least 6 characters.','error');return}
+const btn=document.getElementById('registerBtn');btn.disabled=true;
+try{
+const {data,error}=await sbClient.auth.signUp({email,password,options:{data:{full_name:name}}});
+if(error)throw error;
+if(data.session&&data.user){showDashboard(data.user);showNotice('Your account has been created. Welcome!','success')}
+else{showNotice('Registration received. Check your email for a confirmation link. After confirming, return here and sign in.','success')}
+}catch(e){showNotice(e.message||'Registration could not be completed.','error')}
+finally{btn.disabled=false}
+}
+async function login(){
+const email=document.getElementById('loginEmail').value.trim();
+const password=document.getElementById('loginPassword').value;
+if(!email||!password){showNotice('Enter your email and password.','error');return}
+const btn=document.getElementById('loginBtn');btn.disabled=true;
+try{
+const {data,error}=await sbClient.auth.signInWithPassword({email,password});
+if(error)throw error;
+showDashboard(data.user);showNotice('You are signed in.','success');
+}catch(e){showNotice(e.message||'Sign in failed.','error')}
+finally{btn.disabled=false}
+}
+async function logout(){
+const {error}=await sbClient.auth.signOut();
+if(error){showNotice(error.message,'error');return}
+showAuth();showNotice('You have signed out.','success');
+}
+async function submitOrder(){
+const {data:{user},error:authError}=await sbClient.auth.getUser();
+if(authError||!user){showAuth();showNotice('Please sign in before submitting a request.','error');return}
+const choice=document.getElementById('serviceChoice');
+const service=choice.value;
+const price=Number(choice.selectedOptions[0].dataset.price);
+const details=document.getElementById('requestDetails').value.trim();
+if(!details){showNotice('Please tell us a little about the service you need.','error');return}
+const btn=document.getElementById('submitOrderBtn');btn.disabled=true;
+try{
+const {error}=await sbClient.from('studio_orders').insert({
+user_id:user.id,
+service_type:service,
+price_wst:price,
+details:details
+});
+if(error)throw error;
+document.getElementById('requestDetails').value='';
+showNotice('Your service request has been submitted successfully. We will contact you about the next steps.','success');
+showPage('orders');
+await loadOrders();
+}catch(e){showNotice('Could not submit your request: '+(e.message||'Please try again.'),'error')}
+finally{btn.disabled=false}
+}
+async function loadOrders(){
+const list=document.getElementById('ordersList');
+list.textContent='Loading your requests...';
+const {data:{user},error:authError}=await sbClient.auth.getUser();
+if(authError||!user){list.textContent='Please sign in to view your requests.';return}
+const {data,error}=await sbClient.from('studio_orders')
+.select('id,service_type,price_wst,details,status,payment_status,created_at')
+.eq('user_id',user.id).order('created_at',{ascending:false});
+if(error){list.textContent='Unable to load requests: '+error.message;return}
+if(!data||data.length===0){list.textContent='You have not submitted any service requests yet.';return}
+list.innerHTML='';
+data.forEach(order=>{
+const item=document.createElement('div');item.className='order';
+const heading=document.createElement('strong');heading.textContent=order.service_type;
+const date=document.createElement('p');date.className='muted';date.textContent='Submitted: '+new Date(order.created_at).toLocaleString();
+const price=document.createElement('p');price.textContent='Recorded price: WST $'+Number(order.price_wst).toFixed(2);
+const status=document.createElement('p');status.textContent='Status: '+(order.status||'Pending')+' · Payment: '+(order.payment_status||'Unpaid');
+const detail=document.createElement('p');detail.textContent=order.details||'No additional details';
+item.append(heading,date,price,status,detail);list.appendChild(item);
+});
+}
+function contactWhatsApp(message){
+window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message),'_blank','noopener');
+}
+sbClient.auth.getSession().then(({data,error})=>{
+if(error){showNotice(error.message,'error');return}
+if(data.session?.user)showDashboard(data.session.user);
+});
+sbClient.auth.onAuthStateChange((event,session)=>{
+if(event==='SIGNED_IN'&&session?.user)showDashboard(session.user);
+if(event==='SIGNED_OUT')showAuth();
+});
+</script>
 </body>
 </html>
